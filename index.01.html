@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e4f">
+<title>Ghi cân hàng</title>
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--tx:#14181c;--mut:#6b7280;--ac:#0b6e4f;--acx:#fff;--bd:#dfe3e8;--key:#eef1f4;--warn:#b45309;--bad:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1214;--card:#1a1e21;--tx:#eceef0;--mut:#9aa1a9;--ac:#3ecf9b;--acx:#06281d;--bd:#2a2f34;--key:#262b30;--warn:#fbbf24;--bad:#ff8a80}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);max-width:560px;margin:0 auto;overflow:hidden}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px}
+header b{font-size:16px;flex:1}
+header span{font-weight:400;color:var(--mut);font-size:13px}
+.hb{font:inherit;font-size:13px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 10px}
+.hb.go{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+#camwrap{position:relative;margin:0 10px;border-radius:12px;overflow:hidden;background:#000;height:170px;flex:none}
+#reader{width:100%;height:170px}
+#reader video,#vid{width:100%!important;height:170px!important;object-fit:cover}
+#vid{display:none}
+.cb{position:absolute;top:8px;right:8px;border:0;border-radius:16px;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:13px;padding:6px 11px}
+#zoom{right:62px}
+#camMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:13px;padding:10px}
+#camBtn{position:absolute;right:8px;bottom:8px}
+#flash{position:absolute;inset:0;background:#3ecf9b;opacity:0;pointer-events:none;transition:opacity .25s}
+#man{margin:6px 10px 0;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);flex:none}
+#list{flex:1;overflow-y:auto;padding:6px 10px;min-height:0}
+.r{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:5px;background:var(--card);border:1px solid var(--bd);border-radius:10px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.r i{font-style:normal;color:var(--mut);font-size:12px;min-width:24px}
+.r .c{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:14px;word-break:break-all}
+.r .w{font-weight:700;font-size:17px}
+#empty{color:var(--mut);text-align:center;font-size:14px;padding:18px 0}
+#entry{flex:none;background:var(--card);border-top:1px solid var(--bd);padding:8px 10px 10px}
+#cur{display:flex;align-items:center;gap:8px;min-height:24px}
+#code{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:600;word-break:break-all;color:var(--mut)}
+#code.on{color:var(--tx)}
+#warn{color:var(--warn);font-size:12px}
+#skip{font:inherit;font-size:13px;border:0;background:none;color:var(--bad);padding:4px}
+#disp{font-size:38px;font-weight:800;text-align:right;line-height:1.15;min-height:46px;padding:0 4px}
+#disp small{font-size:15px;font-weight:500;color:var(--mut);margin-left:4px}
+#chips{display:flex;gap:6px;min-height:34px;margin-bottom:6px;overflow-x:auto}
+.chip{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--bd);background:var(--key);color:var(--tx);border-radius:18px;padding:6px 14px;flex:none}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pad button{font:inherit;font-size:22px;font-weight:600;height:46px;border:0;border-radius:10px;background:var(--key);color:var(--tx)}
+#pad button:active{filter:brightness(.85)}
+#pad .sv{grid-column:span 2;background:var(--ac);color:var(--acx);font-size:19px}
+#pad .sv:disabled{opacity:.35}
+#pad .fn{font-size:18px}
+#msg{font-size:12px;color:var(--mut);text-align:center;min-height:16px;margin-top:4px}
+#xm{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+#xm[hidden]{display:none}
+.mb{background:var(--card);width:100%;max-width:560px;padding:14px;border-radius:16px 16px 0 0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.mb button{font:inherit;font-size:16px;font-weight:600;padding:14px;border:0;border-radius:10px;background:var(--key);color:var(--tx)}
+.mb button.p{background:var(--ac);color:var(--acx)}
+#xmsg{font-size:13px;color:var(--mut);min-height:18px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <b>Ghi cân hàng <span id="cnt"></span></b>
+  <button class="hb" id="undo">Hoàn tác</button>
+  <button class="hb" id="clr">Xóa hết</button>
+  <button class="hb go" id="exp">Xuất Excel</button>
+</header>
+
+<div id="camwrap">
+  <div id="reader"></div>
+  <video id="vid" playsinline muted autoplay></video>
+  <button class="cb" id="torch" hidden>🔦</button><button class="cb" id="zoom" hidden>1x</button>
+  <div id="camMsg">Đang mở camera…</div>
+  <button class="hb go" id="camBtn" hidden>Mở camera</button>
+  <div id="flash"></div>
+</div>
+<input id="man" placeholder="Gõ mã hoặc dùng máy quét Bluetooth, rồi Enter" autocomplete="off">
+
+<div id="list"><div id="empty">Chưa có kiện nào. Đưa camera vào mã để bắt đầu.</div></div>
+
+<div id="entry">
+  <div id="cur"><div id="code">Chờ quét mã…</div><span id="warn"></span><button id="skip" hidden>Bỏ</button></div>
+  <div id="disp">0<small>g</small></div>
+  <div id="chips"></div>
+  <div id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="fn" data-k="bs">⌫</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="fn" data-k="000">000</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="fn" data-k="00">00</button>
+    <button class="fn" data-k="mic">🎤</button><button data-k="0">0</button><button class="sv" id="save" disabled>Lưu ✓</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<div id="xm" hidden><div class="mb">
+  <b id="xt">Xuất dữ liệu</b>
+  <button class="p" id="xdl">⬇ Tải file Excel (.xlsx)</button>
+  <button id="xsh">📤 Gửi qua Zalo / Gmail / Drive</button>
+  <button id="xcp">📋 Sao chép, rồi dán vào Excel</button>
+  <div id="xmsg"></div>
+  <button id="xcl">Đóng</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var data=[],cur=null,w='',lastCode='',lastT=0,qr=null,confirmClr=false,rec=null;
+  try{data=JSON.parse(localStorage.getItem('canhang2')||'[]')}catch(e){data=[]}
+  function persist(){try{localStorage.setItem('canhang2',JSON.stringify(data))}catch(e){}}
+  function msg(t){$('msg').textContent=t||''}
+
+  function row(r,i){
+    var d=document.createElement('div');d.className='r';
+    d.innerHTML='<i></i><span class="c"></span><span class="w"></span>';
+    d.children[0].textContent=i+1;d.children[1].textContent=r[0];d.children[2].textContent=r[1];
+    return d;
+  }
+  function renderAll(){
+    var l=$('list');l.innerHTML='';
+    if(!data.length){l.innerHTML='<div id="empty">Chưa có kiện nào. Đưa camera vào mã để bắt đầu.</div>'}
+    data.forEach(function(r,i){l.appendChild(row(r,i))});
+    l.scrollTop=l.scrollHeight;chips();$('cnt').textContent=data.length?'· '+data.length+' kiện':'';
+  }
+  function chips(){
+    var seen=[],c=$('chips');c.innerHTML='';
+    for(var i=data.length-1;i>=0&&seen.length<4;i--){if(seen.indexOf(data[i][1])<0)seen.push(data[i][1])}
+    seen.forEach(function(v){var b=document.createElement('button');b.className='chip';b.textContent=v;b.onclick=function(){w=String(v);draw()};c.appendChild(b)});
+  }
+  function draw(){
+    $('disp').innerHTML=(w||'0')+'<small>g</small>';
+    $('save').disabled=!(cur&&w&&parseInt(w,10)>0);
+  }
+
+  function beep(){
+    try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+    try{var c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=1000;o.connect(c.destination);o.start();setTimeout(function(){o.stop();c.close()},110)}catch(e){}
+    var f=$('flash');f.style.opacity=.5;setTimeout(function(){f.style.opacity=0},120);
+  }
+
+  function gotCode(code){
+    code=String(code).trim();if(!code)return;
+    var now=Date.now();
+    if(cur)return;
+    if(code===lastCode&&now-lastT<3000)return;
+    cur=code;w='';beep();
+    var c=$('code');c.textContent=code;c.className='on';
+    $('skip').hidden=false;
+    $('warn').textContent=data.some(function(r){return r[0]===code})?'⚠ đã ghi':'';
+    draw();msg('');
+  }
+  function reset(){
+    cur=null;w='';var c=$('code');c.textContent='Chờ quét mã…';c.className='';
+    $('skip').hidden=true;$('warn').textContent='';draw();
+  }
+  function save(){
+    var n=parseInt(w,10);
+    if(!cur||!n)return;
+    var r=[cur,n];data.push(r);persist();
+    var l=$('list'),e=$('empty');if(e)e.remove();
+    l.appendChild(row(r,data.length-1));l.scrollTop=l.scrollHeight;
+    lastCode=cur;lastT=Date.now();
+    $('cnt').textContent='· '+data.length+' kiện';
+    reset();chips();
+  }
+
+  /* bàn phím số */
+  $('pad').addEventListener('click',function(e){
+    var k=e.target.getAttribute&&e.target.getAttribute('data-k');
+    if(k==null)return;
+    if(k==='mic'){listen();return}
+    if(!cur){msg('Quét mã trước đã.');return}
+    if(k==='bs')w=w.slice(0,-1);
+    else if(w.length+k.length<=7&&!(w===''&&k[0]==='0'))w+=k;
+    draw();
+  });
+  $('save').onclick=save;
+  $('skip').onclick=reset;
+  $('man').addEventListener('keydown',function(e){if(e.key==='Enter'){var v=this.value;this.value='';gotCode(v)}});
+
+  /* giọng nói (tùy chọn, bấm 🎤 mới chạy) */
+  var D={'không':0,'một':1,'mốt':1,'hai':2,'ba':3,'bốn':4,'tư':4,'năm':5,'lăm':5,'nhăm':5,'sáu':6,'bảy':7,'bẩy':7,'tám':8,'chín':9};
+  function parseVN(t){
+    t=(t||'').toLowerCase().trim();
+    if(/\d/.test(t)){var d=t.replace(/[^\d]/g,'');return d?parseInt(d,10):null}
+    var a=t.split(/\s+/).filter(Boolean);if(!a.length)return null;
+    if(a.every(function(x){return x in D}))return parseInt(a.map(function(x){return D[x]}).join(''),10);
+    var tot=0,seg=0,n=null,k=false,o=false;
+    a.forEach(function(x){
+      if(x in D)n=D[x];
+      else if(x==='mười'){seg+=10;o=true}
+      else if(x==='mươi'){seg+=(n==null?1:n)*10;n=null;o=true}
+      else if(x==='trăm'){seg+=(n==null?1:n)*100;n=null;o=true}
+      else if(x==='nghìn'||x==='ngàn'){seg+=(n==null?0:n);tot+=(seg||1)*1000;seg=0;n=null;k=true}
+      else if(x==='rưỡi'){tot+=500;n=null}
+      else if(x==='lẻ'||x==='linh'){o=true}
+    });
+    if(k&&seg===0&&n!=null&&!o){tot+=n*100;n=null}
+    seg+=(n==null?0:n);tot+=seg;return tot||null;
+  }
+  function listen(){
+    if(!cur){msg('Quét mã trước đã.');return}
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){msg('Trình duyệt không hỗ trợ giọng nói.');return}
+    try{rec&&rec.abort()}catch(e){}
+    rec=new SR();rec.lang='vi-VN';rec.maxAlternatives=3;
+    rec.onstart=function(){msg('🎤 Đang nghe…')};
+    rec.onresult=function(e){
+      var r=e.results[0],v=null,h='';
+      for(var i=0;i<r.length&&v==null;i++){h=r[i].transcript;v=parseVN(h)}
+      if(v!=null){w=String(v).slice(0,7);draw();msg('Nghe: “'+h+'”')}else msg('Không hiểu “'+h+'”');
+    };
+    rec.onerror=function(e){msg('Lỗi mic: '+e.error)};
+    try{rec.start()}catch(e){}
+  }
+
+  /* camera: bật 1 lần, chạy liên tục */
+  var stream=null,track=null,det=null,torchOn=false,zi=0,zlist=[1];
+  function camFail(err){$('camMsg').style.display='flex';$('camMsg').textContent='Không mở được camera: '+(err&&err.name?err.name:err);$('camBtn').hidden=false}
+  function startCam(){
+    $('camBtn').hidden=true;$('camMsg').style.display='flex';$('camMsg').textContent='Đang mở camera…';
+    if('BarcodeDetector' in window)startNative();else startLib();
+  }
+  function startNative(){
+    try{det=new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','itf','codabar','data_matrix']})}catch(e){det=new BarcodeDetector()}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false}).then(function(st){
+      stream=st;var v=$('vid');v.srcObject=st;v.style.display='block';
+      track=st.getVideoTracks()[0];
+      var caps={};try{caps=track.getCapabilities()||{}}catch(e){}
+      if(caps.focusMode&&caps.focusMode.indexOf('continuous')>=0)track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){});
+      if(caps.torch)$('torch').hidden=false;
+      if(caps.zoom){zlist=[1];if(caps.zoom.max>=2)zlist.push(2);if(caps.zoom.max>=3)zlist.push(3);if(zlist.length>1)$('zoom').hidden=false}
+      $('camMsg').style.display='none';
+      return v.play();
+    }).then(loop).catch(camFail);
+  }
+  function loop(){
+    var v=$('vid'),busy=false;
+    (function tick(){
+      if(!stream)return;
+      if(!busy&&!cur&&v.readyState>=2){
+        busy=true;
+        det.detect(v).then(function(r){if(r&&r.length)gotCode(r[0].rawValue)}).catch(function(){}).then(function(){busy=false});
+      }
+      setTimeout(tick,70);
+    })();
+  }
+  function startLib(){
+    if(typeof Html5Qrcode==='undefined'){$('camMsg').textContent='Chưa tải được thư viện quét. Kiểm tra mạng.';$('camBtn').hidden=false;return}
+    var F=Html5QrcodeSupportedFormats;
+    qr=qr||new Html5Qrcode('reader',{formatsToSupport:[F.QR_CODE,F.CODE_128,F.CODE_39,F.EAN_13,F.EAN_8,F.UPC_A,F.ITF],verbose:false});
+    qr.start({facingMode:'environment'},{fps:15,videoConstraints:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}},gotCode,function(){})
+      .then(function(){$('camMsg').style.display='none'}).catch(camFail);
+  }
+  $('torch').onclick=function(){if(!track)return;torchOn=!torchOn;track.applyConstraints({advanced:[{torch:torchOn}]}).catch(function(){});this.style.background=torchOn?'#0b6e4f':''};
+  $('zoom').onclick=function(){if(!track)return;zi=(zi+1)%zlist.length;track.applyConstraints({advanced:[{zoom:zlist[zi]}]}).catch(function(){});this.textContent=zlist[zi]+'x'};
+  $('vid').onclick=function(){if(track)track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){})};
+  $('camBtn').onclick=startCam;
+
+  /* nút trên cùng */
+  $('undo').onclick=function(){if(!data.length)return;data.pop();persist();renderAll()};
+  $('clr').onclick=function(){
+    var b=this;
+    if(!confirmClr){confirmClr=true;b.textContent='Chắc chưa?';setTimeout(function(){confirmClr=false;b.textContent='Xóa hết'},3000);return}
+    data=[];persist();renderAll();confirmClr=false;b.textContent='Xóa hết';
+  };
+  function xmsg(t){$('xmsg').textContent=t||''}
+  function makeFile(){
+    var day=new Date().toISOString().slice(0,10),blob,name;
+    if(typeof XLSX!=='undefined'){
+      var aoa=[['Mã hàng','Cân (g)']].concat(data.map(function(r){return [String(r[0]),Number(r[1])]}));
+      var ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:22},{wch:10}];
+      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Can hang');
+      blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      name='can-hang-'+day+'.xlsx';
+    }else{
+      var L=['sep=,','Mã hàng,Cân (g)'].concat(data.map(function(r){return '="'+String(r[0]).replace(/"/g,'')+'",'+r[1]}));
+      blob=new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'});
+      name='can-hang-'+day+'.csv';
+    }
+    return {blob:blob,name:name};
+  }
+  $('exp').onclick=function(){
+    if(!data.length){msg('Chưa có dữ liệu để xuất.');return}
+    $('xt').textContent='Xuất '+data.length+' kiện';xmsg('');$('xm').hidden=false;
+  };
+  $('xcl').onclick=function(){$('xm').hidden=true};
+  $('xm').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
+  $('xdl').onclick=function(){
+    try{
+      var f=makeFile(),u=URL.createObjectURL(f.blob),a=document.createElement('a');
+      a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(u)},5000);
+      xmsg('Đã tải “'+f.name+'”. Tìm trong Chrome: ⋮ → Tải xuống, hoặc app Tệp → Tải xuống.');
+    }catch(e){xmsg('Tải không được. Thử nút Gửi hoặc Sao chép.')}
+  };
+  $('xsh').onclick=function(){
+    try{
+      var f=makeFile(),file=new File([f.blob],f.name,{type:f.blob.type});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:f.name}).catch(function(){});
+      }else xmsg('Máy không hỗ trợ gửi file. Dùng nút Tải hoặc Sao chép.');
+    }catch(e){xmsg('Gửi không được. Dùng nút Tải hoặc Sao chép.')}
+  };
+  $('xcp').onclick=function(){
+    var t='Mã hàng\tCân (g)\n'+data.map(function(r){return r[0]+'\t'+r[1]}).join('\n');
+    function fb(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();xmsg(ok?'Đã sao chép. Mở Excel / Google Sheets rồi dán.':'Không sao chép được.')}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){xmsg('Đã sao chép. Mở Excel / Google Sheets rồi dán.')},fb);else fb();
+  };
+
+  renderAll();draw();startCam();
+})();
+</script>
+</body>
+</html>
